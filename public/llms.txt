@@ -1,0 +1,7 @@
+# Sprucetrap site status
+
+> Public status page for the sites Sprucetrap runs. A checker requests each site every 10 minutes and records its state, response time and outages.
+
+- [Status page](/): current state, 60 days of history and past outages
+- [Health](/health): whether the status page itself can reach its database
+- [Source](https://github.com/Jevoel16/site-status)
