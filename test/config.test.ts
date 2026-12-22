@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { parseTheme } from '../public/theme.js';
 import { readDatabaseConfig, readPort, readSiteUrl } from '../src/config.ts';
+import { privacyPage } from '../src/render-privacy.ts';
 import { sites } from '../src/sites.ts';
 import { connectionOptions } from '../src/store.ts';
 
@@ -35,4 +37,11 @@ test("the database's sign-in key is only accepted without TLS on this computer",
   assert.equal(connectionOptions({ url: 'mysql://u@localhost/x', tls: false }).allowPublicKeyRetrieval, true);
   assert.equal(connectionOptions({ url: 'mysql://u@db.example.com/x', tls: false }).allowPublicKeyRetrieval, undefined);
   assert.ok(connectionOptions({ url: 'mysql://u@db.example.com/x', tls: true }).ssl);
+});
+
+test('the privacy page lists every storage key the theme script uses', () => {
+  const script = readFileSync('public/theme.js', 'utf8');
+  const keys = new Set([...script.matchAll(/localStorage\.\w+\('([^']+)'/g)].map(match => match[1]));
+  assert.deepEqual([...keys], ['theme']);
+  for (const key of keys) assert.ok(privacyPage.includes(`<code>${key}</code>`));
 });

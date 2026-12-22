@@ -116,6 +116,9 @@ test('check, stored result and page', { skip: !url && 'TEST_DATABASE_URL is not 
     assert.equal((await get('/', { method: 'POST' })).status, 405);
     assert.match(await (await get('/robots.txt')).text(), /Sitemap: https:\/\/status\.example\.com\/sitemap\.xml/);
     assert.match(await (await get('/sitemap.xml')).text(), /<loc>https:\/\/status\.example\.com\/<\/loc>/);
+    const privacy = await (await get('/privacy')).text();
+    assert.match(privacy, /rel="canonical" href="https:\/\/status\.example\.com\/privacy"/);
+    assert.match(await page(), /<a href="\/privacy">Privacy<\/a>/);
     const response = await get('/');
     assert.match(response.headers.get('content-security-policy')!, /default-src 'none'/);
     assert.equal(await (await get('/', { method: 'HEAD' })).text(), '');

@@ -54,18 +54,22 @@ export interface PageOptions {
   title: string;
   description: string;
   main: string;
-  /** Error pages stay out of search results. */
-  indexed: boolean;
+  /** The page's own path. Null for error pages, which stay out of search results. */
+  path: '/' | '/privacy' | null;
 }
 
-export function renderLayout({ siteUrl, title, description, main, indexed }: PageOptions): string {
-  const meta = { title: escapeHtml(title), description: escapeHtml(description), url: escapeHtml(`${siteUrl}/`) };
+export function renderLayout({ siteUrl, title, description, main, path }: PageOptions): string {
+  const meta = {
+    title: escapeHtml(title),
+    description: escapeHtml(description),
+    url: escapeHtml(`${siteUrl}${path ?? '/'}`),
+  };
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: title,
     description,
-    url: `${siteUrl}/`,
+    url: `${siteUrl}${path ?? '/'}`,
     author: { '@type': 'Person', name: 'Sprucetrap', url: 'https://github.com/Jevoel16' },
   }).replaceAll('<', '\\u003c');
 
@@ -77,13 +81,13 @@ export function renderLayout({ siteUrl, title, description, main, indexed }: Pag
 <title>${meta.title}</title>
 <meta name="description" content="${meta.description}">
 ${
-  indexed
+  path
     ? `<link rel="canonical" href="${meta.url}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${meta.title}">
 <meta property="og:description" content="${meta.description}">
 <meta property="og:url" content="${meta.url}">
-<meta property="og:image" content="${meta.url}og.png">
+<meta property="og:image" content="${escapeHtml(siteUrl)}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Status page listing seven sites with 60 days of history each">
@@ -107,6 +111,8 @@ ${themePicker}
 ${main}
 </main>
 <footer class="site-footer">
+<nav aria-label="About this site"><a href="/privacy"${path === '/privacy' ? ' aria-current="page"' : ''}>Privacy</a></nav>
+<p>Your theme choice is saved in this browser.</p>
 <p>Built by <a href="https://github.com/Jevoel16">Sprucetrap</a>. <a href="https://github.com/Jevoel16/site-status/blob/main/LICENSE">License</a></p>
 </footer>
 </body>
